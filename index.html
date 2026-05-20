@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>白槿 — 森のなかで</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=ZCOOL+XiaoWei&family=Long+Cang&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:       #fdf6ee;
+    --cream-warm:  #fefaf5;
+    --forest:      #7a9e7e;
+    --forest-deep: #5c8468;
+    --forest-dark: #3a5a3a;
+    --brown:       #a0845c;
+    --brown-warm:  #8b7355;
+    --gold:        #e0b860;
+    --gold-light:  #f0d080;
+    --sunset:      #e8b4b8;
+    --sunset-warm: #f0c8b8;
+    --text-dark:   #3d3226;
+    --text-mid:    #6b5d4f;
+    --text-light:  #9b8d7f;
+    --border:      #e5dccf;
+    --shadow:      0 3px 24px rgba(61,50,38,0.08);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Noto Serif SC', Georgia, serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    line-height: 1.9;
+    overflow-x: hidden;
+  }
+
+  /* Paper texture overlay */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 9999;
+    pointer-events: none; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ===== Navigation ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: center; gap: 36px;
+    padding: 24px 0;
+    font-size: 13px; letter-spacing: 3px;
+    transition: background 0.4s, padding 0.4s, box-shadow 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(253,246,238,0.94); backdrop-filter: blur(12px);
+    padding: 14px 0; box-shadow: 0 1px 12px rgba(61,50,38,0.06);
+  }
+  nav a {
+    color: var(--text-mid); text-decoration: none; position: relative;
+    transition: color 0.3s;
+  }
+  nav a::after {
+    content: ''; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 1.5px; background: var(--forest);
+    transition: width 0.3s;
+  }
+  nav a:hover { color: var(--forest-deep); }
+  nav a:hover::after { width: 100%; }
+
+  /* ===== Hero ===== */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    background: linear-gradient(175deg, #fdf6ee 0%, #f8efe0 20%, #faf3e8 50%, #fdf7f0 80%, #fefaf5 100%);
+  }
+
+  /* Forest light dapples */
+  .hero-light {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 600px 400px at 20% 30%, rgba(122,158,126,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 350px at 75% 60%, rgba(224,184,96,0.10) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 500px at 60% 25%, rgba(232,180,184,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 300px 300px at 15% 75%, rgba(122,158,126,0.07) 0%, transparent 70%);
+  }
+
+  /* Floating particles */
+  .particles { position: absolute; inset: 0; pointer-events: none; }
+  .particle {
+    position: absolute; border-radius: 50%;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    10%  { opacity: 0.7; }
+    80%  { opacity: 0.2; }
+    100% { transform: translateY(-100vh) translateX(60px) scale(0.3); opacity: 0; }
+  }
+
+  .hero-content { position: relative; z-index: 2; text-align: center; padding: 40px 24px; }
+
+  /* Vintage frame for hero photo */
+  .hero-frame {
+    display: inline-block; position: relative;
+    padding: 10px; background: #fefaf5;
+    border-radius: 4px;
+    box-shadow:
+      0 2px 12px rgba(61,50,38,0.10),
+      0 0 0 1px rgba(61,50,38,0.06),
+      0 0 0 8px #fefaf5,
+      0 0 0 9px rgba(61,50,38,0.08);
+    margin-bottom: 40px;
+    transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1.2);
+  }
+  .hero-frame:hover { transform: scale(1.03) rotate(-0.5deg); }
+  .hero-frame img {
+    width: 210px; height: 210px; object-fit: cover;
+    border-radius: 2px; display: block;
+  }
+
+  .hero h1 {
+    font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+    font-size: clamp(48px, 7vw, 80px); font-weight: 400;
+    color: var(--text-dark); letter-spacing: 8px;
+    margin-bottom: 8px;
+  }
+  .hero .nickname {
+    font-size: 14px; letter-spacing: 6px; color: var(--text-light);
+    margin-bottom: 28px;
+  }
+  .hero .intro-line {
+    font-size: 15px; color: var(--text-mid); line-height: 2.4;
+    font-style: italic;
+  }
+  .hero .intro-line em { color: var(--forest-deep); font-style: normal; }
+
+  .scroll-hint {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    font-size: 10px; letter-spacing: 4px; color: var(--text-light);
+    animation: breathe 3s ease-in-out infinite;
+  }
+  .scroll-hint .vine { width: 1.5px; height: 40px; background: linear-gradient(to bottom, var(--forest), transparent); }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.4; } 50% { opacity: 1; }
+  }
+
+  /* ===== Sections ===== */
+  section { padding: 100px 24px; max-width: 900px; margin: 0 auto; }
+
+  .section-label {
+    text-align: center; font-size: 11px; letter-spacing: 5px;
+    color: var(--forest); margin-bottom: 24px;
+  }
+
+  /* ===== About ===== */
+  .about { text-align: center; }
+  .about h2 {
+    font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+    font-size: clamp(22px, 3vw, 30px); font-weight: 400;
+    margin-bottom: 24px; letter-spacing: 3px;
+    color: var(--text-dark);
+  }
+  .about p {
+    max-width: 540px; margin: 0 auto 18px;
+    font-size: 15px; color: var(--text-mid); line-height: 2.3;
+  }
+  .about .tags {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    margin-top: 30px;
+  }
+  .about .tag {
+    padding: 7px 20px; border-radius: 20px;
+    font-size: 12px; letter-spacing: 2px;
+    background: #f5efe4; color: var(--brown);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .about .tag:hover {
+    background: var(--forest); color: #fff; border-color: var(--forest);
+    transform: translateY(-2px);
+  }
+
+  /* ===== Gallery ===== */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .gallery-item {
+    position: relative; cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1.2);
+  }
+  .gallery-item:hover { transform: translateY(-5px); z-index: 2; }
+
+  /* Polaroid frame */
+  .polaroid {
+    background: #fefaf5; padding: 10px 10px 28px 10px;
+    border-radius: 3px;
+    box-shadow:
+      0 2px 8px rgba(61,50,38,0.10),
+      0 0 0 1px rgba(61,50,38,0.04);
+    transition: box-shadow 0.4s;
+  }
+  .gallery-item:hover .polaroid {
+    box-shadow:
+      0 8px 28px rgba(61,50,38,0.14),
+      0 0 0 1px rgba(61,50,38,0.06);
+  }
+  .polaroid img {
+    width: 100%; display: block; border-radius: 1px;
+    aspect-ratio: 3/4; object-fit: cover;
+    filter: brightness(0.96) saturate(0.9);
+    transition: filter 0.5s;
+  }
+  .gallery-item:hover .polaroid img { filter: brightness(1) saturate(1); }
+  .polaroid .caption {
+    text-align: center; margin-top: 12px;
+    font-size: 11px; letter-spacing: 3px;
+    color: var(--text-light);
+    font-family: 'Long Cang', 'Noto Serif SC', serif;
+  }
+
+  /* Different photo sizes for organic feel */
+  .gallery-item:nth-child(3n+1) { margin-top: 12px; }
+  .gallery-item:nth-child(3n+3) { margin-top: 24px; }
+
+  /* ===== Quote / Ghibli ===== */
+  .quote-section {
+    text-align: center; padding: 110px 24px;
+    background: linear-gradient(180deg, var(--cream) 0%, #f8f0e4 40%, #faf3ea 60%, var(--cream) 100%);
+    position: relative; overflow: hidden;
+  }
+  .quote-section::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 300px; height: 1px;
+    background: linear-gradient(to right, transparent, var(--forest), transparent);
+    opacity: 0.3;
+  }
+  .quote-decoration {
+    font-size: 48px; margin-bottom: 20px; opacity: 0.6;
+  }
+  .quote-section blockquote {
+    font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+    font-size: clamp(17px, 2.2vw, 20px);
+    color: var(--text-mid); max-width: 560px; margin: 0 auto;
+    letter-spacing: 2px; line-height: 2.2;
+  }
+  .quote-section .attribution {
+    margin-top: 20px; font-size: 11px; letter-spacing: 4px;
+    color: var(--text-light);
+  }
+
+  /* ===== Video ===== */
+  .video-section { text-align: center; }
+  .video-wrapper {
+    position: relative; max-width: 700px; margin: 0 auto;
+    border-radius: 6px; overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 8px solid #fefaf5;
+    outline: 1px solid var(--border);
+  }
+  .video-wrapper video { width: 100%; display: block; }
+  .video-caption {
+    margin-top: 18px; font-size: 12px; letter-spacing: 4px;
+    color: var(--text-light);
+  }
+
+  /* ===== Lightbox ===== */
+  .lightbox {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(35,30,22,0.95);
+    justify-content: center; align-items: center; cursor: pointer;
+  }
+  .lightbox.active { display: flex; }
+  .lightbox img, .lightbox video {
+    max-width: 90vw; max-height: 90vh; border-radius: 2px;
+    box-shadow: 0 8px 60px rgba(0,0,0,0.5); cursor: default;
+  }
+  .lightbox .close {
+    position: absolute; top: 24px; right: 36px;
+    font-size: 36px; color: rgba(255,255,255,0.5);
+    cursor: pointer; transition: color 0.3s;
+    background: none; border: none; font-family: inherit; line-height: 1;
+  }
+  .lightbox .close:hover { color: #fff; }
+
+  /* ===== Footer ===== */
+  footer {
+    text-align: center; padding: 50px 24px 60px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-light); letter-spacing: 3px;
+  }
+  footer .totoro {
+    font-size: 36px; margin-bottom: 16px; opacity: 0.7;
+  }
+  footer .social-links { display: flex; justify-content: center; gap: 28px; margin-bottom: 18px; }
+  footer .social-links a {
+    color: var(--text-mid); text-decoration: none;
+    font-size: 13px; letter-spacing: 2px;
+    transition: color 0.3s;
+  }
+  footer .social-links a:hover { color: var(--forest-deep); }
+  footer .ghibli-quote {
+    margin-top: 6px; font-style: italic; font-size: 13px;
+    color: var(--brown); letter-spacing: 1px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 768px) {
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .gallery-item:nth-child(3n+1), .gallery-item:nth-child(3n+3) { margin-top: 0; }
+    .gallery-item:nth-child(2n+1) { margin-top: 12px; }
+    nav { gap: 20px; font-size: 11px; letter-spacing: 1px; }
+    .hero-frame img { width: 160px; height: 160px; }
+  }
+  @media (max-width: 480px) {
+    .gallery-grid { grid-template-columns: 1fr; gap: 20px; }
+    .gallery-item:nth-child(2n+1) { margin-top: 0; }
+    section { padding: 60px 18px; }
+  }
+
+  /* ===== Scroll fade-in ===== */
+  .fade-in {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav id="nav">
+  <a href="#home">森</a>
+  <a href="#about">关于</a>
+  <a href="#gallery">映像</a>
+  <a href="#video">时光</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-light"></div>
+  <div class="particles" id="particles"></div>
+  <div class="hero-content fade-in">
+    <div class="hero-frame">
+      <img src="微信图片_20260519224945_765_6.jpg" alt="白槿">
+    </div>
+    <h1>白 槿</h1>
+    <p class="nickname">Bai Jin · 森の住人</p>
+    <p class="intro-line">
+      在<em>森林</em>的深处，阳光穿过叶隙<br>
+      落在旧裙摆的褶皱里<br>
+      这里的时间走得很慢
+    </p>
+  </div>
+  <div class="scroll-hint">
+    <span>ゆっくり</span>
+    <div class="vine"></div>
+  </div>
+</section>
+
+<!-- About -->
+<section class="about fade-in" id="about">
+  <p class="section-label">—— 关于 ——</p>
+  <h2>白槿 · 森系复古</h2>
+  <p>
+    喜欢木质纽扣、棉麻裙摆、泛黄书页的触感。<br>
+    相信每一片叶子都有它的故事，每一件旧物都藏着一个时代。
+  </p>
+  <p>
+    宫崎骏说：<em>"重要的东西，用眼睛是看不见的。"</em><br>
+    所以用镜头去寻找那些看不见的东西。
+  </p>
+  <div class="tags">
+    <span class="tag">森系</span>
+    <span class="tag">复古</span>
+    <span class="tag">宫崎骏</span>
+    <span class="tag">手作</span>
+    <span class="tag">胶片</span>
+    <span class="tag">植物</span>
+    <span class="tag">棉麻</span>
+    <span class="tag">旧物</span>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section class="fade-in" id="gallery">
+  <p class="section-label">—— 映像 ——</p>
+  <div class="gallery-grid">
+    <div class="gallery-item">
+      <div class="polaroid">
+        <img src="微信图片_20260519224947_766_6.jpg" alt="Photo">
+        <p class="caption">morning light</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="polaroid">
+        <img src="微信图片_20260519224949_767_6.jpg" alt="Photo">
+        <p class="caption">forest path</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="polaroid">
+        <img src="微信图片_20260519224958_768_6.jpg" alt="Photo">
+        <p class="caption">quiet moment</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="polaroid">
+        <img src="微信图片_20260519225007_769_6.png" alt="Photo">
+        <p class="caption">vintage</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="polaroid">
+        <img src="微信图片_20260519225008_770_6.jpg" alt="Photo">
+        <p class="caption">cotton &amp; linen</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="polaroid">
+        <img src="微信图片_20260519225010_771_6.jpg" alt="Photo">
+        <p class="caption">warmth</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="polaroid">
+        <img src="微信图片_20260519225017_772_6.jpg" alt="Photo">
+        <p class="caption">afternoon</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="polaroid">
+        <img src="微信图片_20260519225130_774_6.jpg" alt="Photo">
+        <p class="caption">old soul</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="polaroid">
+        <img src="微信图片_20260519225136_775_6.jpg" alt="Photo">
+        <p class="caption">woodland</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Ghibli Quote -->
+<div class="quote-section fade-in">
+  <div class="quote-decoration">🍃</div>
+  <blockquote>
+    さあ、旅を始めよう。<br>
+    森の奥深くへ、風の吹くままに。
+  </blockquote>
+  <p class="attribution">—— もののけ姫 より</p>
+</div>
+
+<!-- Video -->
+<section class="video-section fade-in" id="video">
+  <p class="section-label">—— 时光 ——</p>
+  <div class="video-wrapper">
+    <video src="微信视频2026-05-19_230703_042.mp4" controls playsinline></video>
+  </div>
+  <p class="video-caption">森の記憶 · 2026</p>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="totoro">🌿</div>
+  <div class="social-links">
+    <a href="mailto:baijin@example.com">来信</a>
+    <a href="#">小红书</a>
+    <a href="#">Instagram</a>
+  </div>
+  <p>白槿 &copy; 2026</p>
+  <p class="ghibli-quote">"心配しないで。大丈夫。" — となりのトトロ</p>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="close">&times;</button>
+  <img src="" alt="" id="lightbox-img">
+  <video src="" controls id="lightbox-video" style="display:none;"></video>
+</div>
+
+<script>
+  /* Nav scroll */
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* Scroll fade-in */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  /* Forest particles — like Ghibli dust/spores */
+  const particlesContainer = document.getElementById('particles');
+  const colors = ['#7a9e7e', '#e0b860', '#f0d080', '#e8b4b8', '#a0845c', '#c8d8a0'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    const size = Math.random() * 8 + 4;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = (Math.random() * 100 + 100) + '%';
+    p.style.animationDuration = (Math.random() * 14 + 10) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    particlesContainer.appendChild(p);
+  }
+
+  /* Lightbox */
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbVideo = document.getElementById('lightbox-video');
+
+  document.querySelectorAll('.gallery-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const img = item.querySelector('img');
+      lbImg.src = img.src;
+      lbImg.style.display = 'block';
+      lbVideo.style.display = 'none';
+      lbVideo.pause();
+      lightbox.classList.add('active');
+    });
+  });
+
+  document.querySelector('.video-wrapper').addEventListener('click', (e) => {
+    const video = document.querySelector('.video-wrapper video');
+    if (e.target === video) return; /* don't capture native controls click */
+    lbVideo.src = video.src;
+    lbVideo.style.display = 'block';
+    lbImg.style.display = 'none';
+    lightbox.classList.add('active');
+  });
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox || e.target.classList.contains('close')) {
+      lightbox.classList.remove('active');
+      lbVideo.pause();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { lightbox.classList.remove('active'); lbVideo.pause(); }
+  });
+</script>
+
+</body>
+</html>
